@@ -78,6 +78,8 @@ extension SettingsView {
         let systemName = remoteSystemName(profile)
         let showsBattery = RemoteBatteryPresentationPolicy.shouldShowBattery(
             model: profile.model,
+            hidVersion: profile.bluetoothIdentifier
+                .flatMap { model.remoteDeviceInformation[$0] }?.hidVersion,
             level: batteryLevel,
             powerState: powerState
         )

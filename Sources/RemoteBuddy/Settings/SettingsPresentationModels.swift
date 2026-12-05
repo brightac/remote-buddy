@@ -247,12 +247,19 @@ struct SettingsDiagnosticSnapshot: Equatable {
 }
 
 enum RemoteBatteryPresentationPolicy {
+    /// G9N9N units with this HID version report a constant 88% over the standard
+    /// Battery Service regardless of the real charge, so the reading is not shown.
+    static let g9n9nFixedBatteryHIDVersion: UInt16 = 0x011B
+
     static func shouldShowBattery(
         model: RemoteModel,
+        hidVersion: UInt16?,
         level: Int?,
         powerState: RemotePowerState?
     ) -> Bool {
-        if model.isChromecastRemote { return level != nil }
+        if model.isChromecastRemote {
+            return level != nil && hidVersion != g9n9nFixedBatteryHIDVersion
+        }
         guard model.isAppleSiriRemote else { return true }
         guard level == nil else { return true }
         return powerState == .charging || powerState == .externalPower
